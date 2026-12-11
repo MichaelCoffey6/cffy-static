@@ -1,0 +1,35 @@
+{
+  "name": "cffy-static",
+  "version": "1.0.0",
+  "description": "A simple jsx-to-static library",
+  "main": "cffy-parser.mjs",
+  "scripts": {
+    "acorn-mjs": "esbuild ./acorn-jsx.cjs --bundle --minify --tsconfig-raw='{}' --format=esm --outfile=./acorn-jsx.js",
+    "ts-mjs": "esbuild typescript --bundle --minify --format=esm --outfile=./ts.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MichaelCoffey6/cffy-static.git"
+  },
+  "keywords": [
+    "jsx",
+    "tsx",
+    "ts",
+    "js",
+    "static",
+    "html",
+    "ui"
+  ],
+  "author": "MichaelCoffey6",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/MichaelCoffey6/cffy-static/issues"
+  },
+  "homepage": "https://github.com/MichaelCoffey6/cffy-static#readme",
+  "dependencies": {
+    "acorn": "^8.19.2",
+    "acorn-jsx": "^5.3.2",
+    "typescript": "^6.0.0"
+  }
+}
