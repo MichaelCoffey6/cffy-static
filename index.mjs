@@ -2,27 +2,23 @@ import { buildCffy } from "./src/cffy-builder.mjs"
 import { parseJSX } from "./src/cffy-parser.mjs"
 import { __Cffy_Child, getTmpFile, isNode } from "./src/cffy-utils.mjs"
 
-/** @type {(arg: {
+/** @param {{
   wasmURL: string,
   tagsURL: string,
   esbuild: import('esbuild'),
   ts: import('typescript'),
-  outDir: string,
-  write: boolean,
   acorn: import('acorn'),
   acornJSX: import('acorn-jsx'),
-}) => Promise<{ parse: parseJSX, build: buildFromPath, watch (filePath: string): Promise<void>}>} */
+}} arg */
 export default async ({ 
   wasmURL,
   tagsURL,
   esbuild,
   ts,
-  outDir,
-  write,
   acorn,
   acornJSX
-}) => {
-  const getConfig = async (filePath = '') => {
+} = {}) => {
+  const getConfig = async (filePath = '', outDir = '') => {
     if (!isNode) {
       console.time('esbuild wasm')
       await esbuild.initialize({ wasmURL })
@@ -49,10 +45,24 @@ export default async ({
       }
     }
 
-    const [{ isAbsolute, resolve, dirname, basename, extname }, { watch, promises: { readFile, copyFile, writeFile, mkdir, cp, rm } }, { default: { format } }] = await Promise.all([
+    const [
+      { isAbsolute, resolve, dirname, basename, extname }, 
+      { watch, promises: { readFile, copyFile, writeFile, mkdir, cp, rm } }, 
+      { default: { format } },
+      esbuild, 
+      ts,
+      acorn, 
+      { default: acornJSX },
+      tagsURL
+    ] = await Promise.all([
       import('node:path'),
       import('node:fs'),
-      import('prettier')
+      import('prettier'),
+      import('esbuild'),
+      import('typescript'),
+      import('acorn'),
+      import('acorn-jsx'),
+      new URL(import.meta.resolve('cffy-reactive')).pathname
     ])
     
     return {
@@ -62,7 +72,7 @@ export default async ({
       ts,
       acorn,
       acornJSX,
-      filePath,
+      filePath: resolve(process.cwd(), filePath),
       isNode,
       parseJSX,
       readFile,
@@ -81,10 +91,10 @@ export default async ({
     }
   } 
   
-  const options = new class {
-    parse = parseJSX
-    async build (filePath = '', watching = false) {
-      const buildConfig = await getConfig(filePath)
+  const options = {
+    parse: parseJSX,
+    async build ({ filePath = '', write = false, outDir = '' } = {}, watching = false) {
+      const buildConfig = await getConfig(filePath, outDir)
       
       const { contents, scripts, inHead } = await buildCffy(filePath, watching, buildConfig)
       const { writeFile, resolve, format } = buildConfig
@@ -127,12 +137,12 @@ export default async ({
 
       console.log('writing finished');
       return result
-    }
-    async watch (filePath = '', { once = false } = {}) {
+    },
+    async watch ({ filePath = '', write = false, outDir = '', once = false } = {}) {
       if (wasmURL || !isNode) throw new Error('Watch files only works in node')
 
       const { build } = options
-      const { buildConfig } = await build(filePath)
+      const { buildConfig } = await build({ filePath, write, outDir })
       const { watch, rm, cp } = buildConfig
       const folder = filePath.slice(0, filePath.lastIndexOf('/'))
       const assets = `${folder}/assets/`
@@ -166,7 +176,7 @@ export default async ({
         console.log(`${type}: File`, fileChange, 'has been changed, rebuilding...')
         finish = false
         
-        await build(filePath, true).catch((err) => console.error(err))
+        await build({ filePath, write, outDir }, true).catch((err) => console.error(err))
         finish = true
       })
     }
