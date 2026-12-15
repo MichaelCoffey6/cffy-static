@@ -1,6 +1,6 @@
 {
   "name": "cffy-static",
-  "version": "1.0.2-0",
+  "version": "1.0.3-0",
   "description": "A simple jsx-to-static library",
   "main": "cffy-parser.mjs",
   "scripts": {
@@ -9,7 +9,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/MichaelCoffey6/cffy-static"
+    "url": "git+https://github.com/MichaelCoffey6/cffy-static.git"
   },
   "keywords": [
     "jsx",
