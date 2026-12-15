@@ -16,9 +16,11 @@ export const App: React.FC<{}> = () => {
   const title = "Title"
 
   return (
-    <Styles />
-    <h1>{title}</h1>
-    <Button id="btn" />
+    <>
+      <Styles />
+      <h1>{title}</h1>
+      <Button id="btn" />
+    </>
   )
 }
 ```
