@@ -1,4 +1,4 @@
-import { __Cffy_Utils_Name, __Cffy_Component_Name as __Cffy_Comp_Name, __Cffy_Tags_Parse_Name as __Cffy_Tags_Name, __Cffy_Child } from "./cffy-utils.mjs"
+import { __Cffy_Utils_Name, __Cffy_Component_Name as __Cffy_Comp_Name, __Cffy_Tags_Parse_Name as __Cffy_Tags_Name, __Cffy_Custom_Element_Separator, __Cffy_Child } from "./cffy-utils.mjs"
 
 const __Cffy_Component_Name = `${__Cffy_Utils_Name}.${__Cffy_Comp_Name}`
 const __Cffy_Tags_Parse_Name = `${__Cffy_Utils_Name}.${__Cffy_Tags_Name}`
@@ -512,6 +512,7 @@ class TransformAST {
   }
   JSXElement ({ children, openingElement }, col) {
     const { name: { name: tag }, selfClosing = false, attributes = [] } = openingElement
+    const tagName = String(tag).includes('-') ? tag.replace(/-/g, __Cffy_Custom_Element_Separator) : tag
     const fileDir = `__Cffy_File_Dir: '${this.fileDir}'`
     const elementBase = /^[A-Z]/.test(tag) ? '' : `${__Cffy_Tags_Parse_Name}.`
     const spaceIn2 = ' '.repeat(col + 4)
@@ -547,8 +548,8 @@ class TransformAST {
       : `{ __Cffy_Attrs: ${attrsStr} }`
 
     const element = childNodes.length
-      ? `${elementBase}${tag}(\n${spaceIn}${attrsObjStr},\n${spaceIn}${childNodes.join(`,\n${spaceIn}`)}\n${spaceOut})`
-      : `${elementBase}${tag}(${attrsObjStr})`
+      ? `${elementBase}${tagName}(\n${spaceIn}${attrsObjStr},\n${spaceIn}${childNodes.join(`,\n${spaceIn}`)}\n${spaceOut})`
+      : `${elementBase}${tagName}(${attrsObjStr})`
     
     return element
   }

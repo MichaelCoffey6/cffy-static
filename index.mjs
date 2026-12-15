@@ -1,8 +1,6 @@
 import { buildCffy } from "./src/cffy-builder.mjs"
 import { parseJSX } from "./src/cffy-parser.mjs"
-import { __Cffy_Child, getTmpFile } from "./src/cffy-utils.mjs"
-
-const isNode = typeof process !== 'undefined' && process.versions?.node
+import { __Cffy_Child, getTmpFile, isNode } from "./src/cffy-utils.mjs"
 
 /** @type {(arg: {
   wasmURL: string,

@@ -14,6 +14,8 @@
 export const __Cffy_Utils_Name = "__Cffy_Utils"
 export const __Cffy_Tags_Parse_Name = `__Cffy_Tags_Parse`
 export const __Cffy_Component_Name = `__Cffy_Component`
+export const __Cffy_Custom_Element_Separator = "__Cffy_CE_Sep"
+export const isNode = typeof process !== 'undefined' && process.versions?.node
 
 export class __Cffy_Child {
   /** @type {(
@@ -83,6 +85,7 @@ export const __Cffy_Utils = {
 
         const { children: childrenProp, className, selfClosing, __Cffy_File_Dir, ...elementAttributes } = attrs
         const childNodesFlat = childNodes.flat(Infinity)
+        const tagName = tag.includes('_') ? tag.replaceAll(__Cffy_Custom_Element_Separator, '-') : tag
         
         const children = childNodesFlat.length 
           ? childNodesFlat.concat(Object.values(extraChildren ?? {}).flat(Infinity))
@@ -104,15 +107,15 @@ export const __Cffy_Utils = {
 
         return selfClosing
           ? new __Cffy_Child(
-            `\<${[tag, attrsStr].flat().join(' ')} /\>`,
+            `\<${[tagName, attrsStr].flat().join(' ')} /\>`,
             null,
             null,
             selfClosing
           )
           : new __Cffy_Child(
-            `\<${[tag, attrsStr].flat().join(' ')}\>`,
+            `\<${[tagName, attrsStr].flat().join(' ')}\>`,
             children,
-            `\</${tag}\>`,
+            `\</${tagName}\>`,
             selfClosing
           )
       }
