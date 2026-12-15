@@ -1,6 +1,6 @@
 import * as esbuild from "esbuild"
 import dtsBundler from "dts-bundle-generator"
-import { writeFile, copyFile } from "node:fs/promises"
+import { writeFile, copyFile, mkdir } from "node:fs/promises"
 import { resolve, dirname, extname } from "node:path"
 
 const getConfig = (entryPath = '', outPath = '') => ({
@@ -37,5 +37,7 @@ await Promise.all([
     './utils/ts/ts.js'
   )),
   writeFile('./utils/acorn-jsx/acorn-jsx.d.mts', dtsAcorn, 'utf8'),
-  copyFile(dtsTs, './utils/ts/ts.d.ts')
+  mkdir('./utils/ts/', { recursive: true }).then(
+    () => copyFile(dtsTs, './utils/ts/ts.d.ts')
+  )
 ])
