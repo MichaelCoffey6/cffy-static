@@ -140,3 +140,23 @@ export const __Cffy_Utils = {
       return res
     }
 }
+
+export const getTmpFile = async (contents = '') => {
+  if (!isNode) {
+    const blob = new Blob([contents], { type: 'text/javascript;charset=utf-8' })
+    const url = URL.createObjectURL(blob)
+    const clearURL = async () => URL.revokeObjectURL(url)
+    return { url, clearURL }
+  }
+
+  const [{ writeFile, unlink }, { tmpdir }, { join }] = await Promise.all([
+    import('node:fs/promises'),
+    import('node:os'),
+    import('node:path')
+  ])
+
+  const url = join(tmpdir(), `cffy-${crypto.randomUUID()}-tmp.mjs`)
+  const clearURL = () => unlink(url)
+  await writeFile(url, contents, 'utf8')
+  return { url, clearURL }
+}

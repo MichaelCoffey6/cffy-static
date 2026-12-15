@@ -28,10 +28,13 @@
   },
   "homepage": "https://github.com/MichaelCoffey6/cffy-static#readme",
   "dependencies": {
+    "esbuild-wasm": "^0.28.2",
+    "prettier": "^3.9.10",
+    "typescript": "^6.0.0"
+  },
+  "devDependencies": {
     "acorn": "^8.19.2",
     "acorn-jsx": "^5.3.2",
-    "typescript": "^6.0.0",
-    "prettier": "^3.9.10",
-    "esbuild-wasm": "^0.28.2"
+    "dts-bundle-generator": "^9.5.1"
   }
 }
