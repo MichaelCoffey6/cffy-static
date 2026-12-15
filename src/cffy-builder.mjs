@@ -231,7 +231,7 @@ export const buildCffy = async (filePath, watching, { outDir, tagsURL, isNode, e
     if (!needTags) return scriptsText
     
     if (isNode) {
-      !watching && promisesList.push(() => copyFile('./CffyReactive/index.mjs', `${outDir}/tags.js`))
+      !watching && promisesList.push(() => copyFile(tagsURL, `${outDir}/cffy-reactive.mjs`))
       return `import { tags } from "./tags.js";\n${scriptsText}`
     }
 

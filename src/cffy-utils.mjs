@@ -102,7 +102,7 @@ export const __Cffy_Utils = {
             if (value === '') return attr
             return `${attr}="${value}"`
           })
-          .concat('__Cffy_Child')
+          //.concat('__Cffy_Child')
           .join(' ')
 
         return selfClosing
