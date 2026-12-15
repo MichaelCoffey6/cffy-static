@@ -23,14 +23,14 @@ await watch({
 })
 ```
 
+<br />
+
 ## For Browser
 
 ### Bundle dependencies
 ```sh
 node ./node_modules/cffy-static/utils/bundle-for-wasm.mjs
 ```
-
-<br />
 
 ### Use
 ```html
