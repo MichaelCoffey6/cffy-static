@@ -51,13 +51,13 @@ const { watch, build } = await CffyStatic()
 
 const { html, scripts } = await build({
   filePath: './file.tsx',
-  outDir: './dist/'
+  outDir: './dist/',
   write: false,
 })
 
 await watch({
   filePath: './file.tsx',
-  outDir: './dist/'
+  outDir: './dist/',
   write: true,
   once: true
 })
