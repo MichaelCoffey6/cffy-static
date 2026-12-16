@@ -2,7 +2,7 @@
   "name": "cffy-static",
   "version": "1.0.3",
   "description": "A simple jsx-to-static library",
-  "main": "cffy-parser.mjs",
+  "main": "./index.mjs",
   "scripts": {
     "wasm": "node ./utils/bundle-for-web.mjs",
     "test": "echo \"Error: no test specified\" && exit 1"
