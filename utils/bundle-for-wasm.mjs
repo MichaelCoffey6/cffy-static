@@ -12,32 +12,35 @@ const getConfig = (entryPath = '', outPath = '') => ({
   tsconfigRaw: {}
 })
 
-console.time('dts')
-const [ dtsAcorn ] = dtsBundler.generateDtsBundle([{
-  filePath: './utils/acorn-jsx/index.d.ts',
-  libraries: {
-    inlinedLibraries: [ 'acorn', 'acorn-jsx' ]
-  },
-  output: {
-    exportReferencedTypes: false
-  }
-}])
-console.timeEnd('dts')
-
+const packagePath = dirname(new URL(import.meta.resolve('cffy-static')).pathname)
 const tsPath = new URL(import.meta.resolve('typescript')).pathname
 const dtsTs = tsPath.replace(new RegExp(`${extname(tsPath)}$`), '.d.ts')
 
+console.time('dts')
+const [ dtsAcorn ] = dtsBundler.generateDtsBundle([{
+  filePath: resolve(packagePath, './utils/acorn-jsx/index.d.ts'),
+  libraries: {
+    inlinedLibraries: [ 'acorn', 'acorn-jsx' ],
+  },
+  output: {
+    exportReferencedTypes: false,
+  }
+}], { 
+  preferredConfigPath: resolve(packagePath, './tsconfig.json')
+})
+console.timeEnd('dts')
+
 await Promise.all([
   esbuild.build(getConfig(
-    './utils/acorn-jsx/index.js',
-    './utils/acorn-jsx/acorn-jsx.mjs'
+    resolve(packagePath, './utils/acorn-jsx/index.js'),
+    resolve(packagePath, './utils/acorn-jsx/acorn-jsx.mjs')
   )),
   esbuild.build(getConfig(
     'typescript',
-    './utils/ts/ts.js'
+    resolve(packagePath, './utils/ts/ts.js')
   )),
-  writeFile('./utils/acorn-jsx/acorn-jsx.d.mts', dtsAcorn, 'utf8'),
-  mkdir('./utils/ts/', { recursive: true }).then(
-    () => copyFile(dtsTs, './utils/ts/ts.d.ts')
+  writeFile(resolve(packagePath, './utils/acorn-jsx/acorn-jsx.d.mts'), dtsAcorn, 'utf8'),
+  mkdir(resolve(packagePath, './utils/ts/'), { recursive: true }).then(
+    () => copyFile(dtsTs, resolve(packagePath, './utils/ts/ts.d.ts'))
   )
 ])
