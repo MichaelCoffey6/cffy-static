@@ -150,21 +150,28 @@ export default async ({
       let finish = true
       let inRm = false
 
-      if (once) return
-
-      watch(assets, { recursive: true }, async (type, fileChange) => {
-        if (inRm) return
-
-        console.log(`${type} asset: File`, fileChange, 'has been changed');
-        inRm = true
-        
+      /** @type {(type: import('node:fs').WatchEventType, fileChange: string) => Promise<void>} */
+      const copyAssets = async (type, fileChange) => {
         await rm(outAssets, { recursive: true, force: true })
         
         await cp(assets, outAssets, { recursive: true, force: true }).catch(err => {
           if (err?.code === 'EEXIST') return
           console.error(err, 7)
         })
+      }
 
+      if (once) {
+        await copyAssets('copy', assets)
+        return
+      }
+      
+      watch(assets, { recursive: true }, async (type, fileChange) => {
+        if (inRm) return
+
+        console.log(`${type} asset: File`, fileChange, 'has been changed');
+        inRm = true
+        
+        await copyAssets(type, fileChange)
         inRm = false
       })
         
