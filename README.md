@@ -92,8 +92,7 @@ node ./node_modules/cffy-static/utils/bundle-for-wasm.mjs
   })
   
   const { html, scripts } = await build({
-    filePath: './file.tsx',
-    outDir: './dist/'
+    filePath: './file.tsx'
   })
 </script>
 ```

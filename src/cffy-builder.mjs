@@ -61,7 +61,7 @@ export const buildCffy = async (filePath, watching, { outDir, tagsURL, isNode, e
         
         return {
           namespace: isScriptToBuild || !isNode ? 'virtual' : 'file',
-          path: resolvedPath,
+          path: resolvedPath.concat(path.endsWith('?raw') && !resolvedPath.endsWith('?raw') ? '?raw' : ''),
           external: resolvedPath.startsWith('data:')
         }
       }

@@ -49,11 +49,11 @@ export default async ({
       { isAbsolute, resolve, dirname, basename, extname }, 
       { watch, promises: { readFile, copyFile, writeFile, mkdir, cp, rm } }, 
       { default: { format } },
-      esbuild, 
-      ts,
-      acorn, 
-      { default: acornJSX },
-      tagsURL
+      esbuildMod, 
+      tsMod,
+      acornMod, 
+      { default: acornJSXMod },
+      tagsUrl
     ] = await Promise.all([
       import('node:path'),
       import('node:fs'),
@@ -67,11 +67,11 @@ export default async ({
     
     return {
       outDir,
-      tagsURL,
-      esbuild,
-      ts,
-      acorn,
-      acornJSX,
+      tagsURL: tagsUrl,
+      esbuild: esbuildMod,
+      ts: tsMod,
+      acorn: acornMod,
+      acornJSX: acornJSXMod,
       filePath: resolve(process.cwd(), filePath),
       isNode,
       parseJSX,
