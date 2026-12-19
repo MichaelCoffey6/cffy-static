@@ -4,7 +4,8 @@
   "description": "A simple jsx-to-static library",
   "main": "./index.mjs",
   "scripts": {
-    "wasm": "node ./utils/bundle-for-web.mjs",
+    "web": "node ./utils/bundle-for-web.mjs",
+    "clear": "rm -r ./test/dist/ ./utils/acorn-jsx/acorn-jsx.mjs ./utils/acorn-jsx/acorn-jsx.d.mts ./utils/ts/",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "repository": {
@@ -31,6 +32,7 @@
     "@types/react-dom": "^19.3.0"
   },
   "dependencies": {
+    "@types/node": "^26.6.12",
     "acorn": "^8.19.2",
     "acorn-jsx": "^5.3.2",
     "cffy-reactive": "^1.0.0",

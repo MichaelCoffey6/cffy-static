@@ -6,11 +6,11 @@ A simple jsx-to-static library
 import Button from "./Button.tsx"
 import Styles from "./style.css"
 
-//---
+//--- <-- Client script using triple dashes on comments
 import { someFn } from "./file.ts"
-someFn<number>()
-<div className="div">Client script</div>
-//---
+someFn<number>();
+<div className="div">New element</div>
+//--- <-- Close client script
 
 export const App: React.FC<{}> = () => {
   const title = "Title"
@@ -38,10 +38,18 @@ export const App: React.FC<{}> = () => {
 import { tags } from "./cffy-reactive.mjs"
 function someFn () { ... }
 someFn()
-tags.div({ className: 'div' }, 'Client script')
+tags.div({ className: 'div' }, 'New element')
 ```
 
 <br />
+
+## Add css modules to global types 
+```ts
+declare module "*.css" {
+  const Styles: React.FC<React.LinkHTMLAttributes<HTMLLinkElement>>
+  export default Styles
+}
+```
 
 ## For Node
 ```javascript
@@ -69,7 +77,7 @@ await watch({
 
 ### Bundle dependencies
 ```sh
-node ./node_modules/cffy-static/utils/bundle-for-wasm.mjs
+npm run web
 ```
 
 ### Use

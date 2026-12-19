@@ -1,8 +1,10 @@
 import { __Cffy_Utils_Name, __Cffy_Tags_Parse_Name, __Cffy_Component_Name } from "./cffy-utils.mjs"
 
-/** @type {(filePath: string, watching: boolean, config: {
+/** @type {(watching: boolean, config: {
+  filePath: string,
   tagsURL: string,
-  isNode: true,
+  isNode: boolean,
+  write: boolean,
   esbuild: import('esbuild-wasm'),
   ts: import('./ts.js'),
   acorn: import('./acorn-jsx.js'),
@@ -19,9 +21,10 @@ import { __Cffy_Utils_Name, __Cffy_Tags_Parse_Name, __Cffy_Component_Name } from
   writeFile: import('node:fs/promises').writeFile,
   mkdir: import('node:fs/promises').mkdir,
 } | {
+  filePath: string,
   outDir: string,
   tagsURL: string,
-  isNode: false,
+  isNode: boolean,
   esbuild: import('esbuild'),
   ts: import('typescript'),
   acorn: import('acorn'),
@@ -38,7 +41,7 @@ import { __Cffy_Utils_Name, __Cffy_Tags_Parse_Name, __Cffy_Component_Name } from
   writeFile: import('node:fs/promises').writeFile,
   mkdir: import('node:fs/promises').mkdir,
 }) => Promise<{ contents: string, scripts: string, inHead: boolean }>} */
-export const buildCffy = async (filePath, watching, { outDir, tagsURL, isNode, esbuild, ts, acorn, acornJSX, parseJSX, dirname, basename, extname, isAbsolute, resolve, readFile, copyFile, writeFile, mkdir }) => {
+export const buildCffy = async (watching, { filePath, outDir, tagsURL, write, isNode, esbuild, ts, acorn, acornJSX, parseJSX, dirname, basename, extname, isAbsolute, resolve, readFile, copyFile, writeFile, mkdir }) => {
   /** @type {Map<string, string>} */
   const scriptsToBuild = new Map()
   const promisesList = [async () => {}]
@@ -46,7 +49,7 @@ export const buildCffy = async (filePath, watching, { outDir, tagsURL, isNode, e
   const cffyTagsName = `${__Cffy_Utils_Name}.${__Cffy_Tags_Parse_Name}`
   const fileDir = dirname(filePath)
   const appFilesRegexp = /(.jsx|.tsx|cffy-[\s\S]+.mjs|.css)$/
-
+  
   const cffyPlugin = {
     onResolve: (_, isScript = false) => [
       { filter: isScript ? /.*/ : appFilesRegexp },
@@ -165,24 +168,22 @@ export const buildCffy = async (filePath, watching, { outDir, tagsURL, isNode, e
   const getStyles = (cssText = '', path = '') => {
     const styleComp = `export default ${__Cffy_Utils_Name}.${__Cffy_Component_Name}`
     
-    if (isNode) {
-      const stylePathAbs = resolve(
-        dirname(path).replace(resolve(fileDir), outDir),
-        basename(path)
-      )
+    if (!write || !isNode) return `${styleComp}('Style', ({ ...props }) => ${cffyTagsName}.style({ __Cffy_Attrs: { type: 'text/css' } }, \`${cssText}\`))`
+    
+    const stylePathAbs = resolve(
+      dirname(path).replace(resolve(fileDir), outDir),
+      basename(path)
+    )
 
-      const styleDir = dirname(stylePathAbs)
-      const stylePath = stylePathAbs.replace(outDir, '.')
+    const styleDir = dirname(stylePathAbs)
+    const stylePath = stylePathAbs.replace(outDir, '.')
 
-      promisesList.push(async () => {
-        await mkdir(styleDir, { recursive: true })
-        await writeFile(stylePathAbs, cssText, { encoding: 'utf8' })
-      })
-      
-      return `${styleComp}('Style', ({ ...props }) => ${cffyTagsName}.link({ __Cffy_Attrs: { href: '${stylePath}', rel: 'stylesheet', type: 'text/css', selfClosing: true, ...props } }))`
-    }
-
-    return `${styleComp}('Style', ({ ...props }) => ${cffyTagsName}.style({ __Cffy_Attrs: { type: 'text/css' } }, \`${cssText}\`))`
+    promisesList.push(async () => {
+      await mkdir(styleDir, { recursive: true })
+      await writeFile(stylePathAbs, cssText, { encoding: 'utf8' })
+    })
+    
+    return `${styleComp}('Style', ({ ...props }) => ${cffyTagsName}.link({ __Cffy_Attrs: { href: '${stylePath}', rel: 'stylesheet', type: 'text/css', selfClosing: true, ...props } }))`
   }
   
   const result = await esbuild.build({
@@ -230,7 +231,7 @@ export const buildCffy = async (filePath, watching, { outDir, tagsURL, isNode, e
   const getScripts = async () => {
     if (!needTags) return scriptsText
     
-    if (isNode) {
+    if (isNode && write) {
       !watching && promisesList.push(() => copyFile(tagsURL, `${outDir}/cffy-reactive.mjs`))
       return `import { tags } from "./tags.js";\n${scriptsText}`
     }
@@ -261,7 +262,6 @@ export const buildCffy = async (filePath, watching, { outDir, tagsURL, isNode, e
     const contents = startHead.concat(scriptTag, endHead)
     return { contents, scripts, inHead: true }
   }
-
 
   return { contents: contentsText, scripts, inHead: false }
 }

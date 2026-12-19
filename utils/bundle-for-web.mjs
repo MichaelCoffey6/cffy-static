@@ -12,7 +12,7 @@ const getConfig = (entryPath = '', outPath = '') => ({
   tsconfigRaw: {}
 })
 
-const packagePath = dirname(new URL(import.meta.resolve('cffy-static')).pathname)
+const packagePath = dirname(new URL(import.meta.resolve('../index.mjs')).pathname)
 const tsPath = new URL(import.meta.resolve('typescript')).pathname
 const dtsTs = tsPath.replace(new RegExp(`${extname(tsPath)}$`), '.d.ts')
 

@@ -14,8 +14,20 @@
 export const __Cffy_Utils_Name = "__Cffy_Utils"
 export const __Cffy_Tags_Parse_Name = `__Cffy_Tags_Parse`
 export const __Cffy_Component_Name = `__Cffy_Component`
+export const __Cffy_Frg_Name = `__Cffy_Frg`
 export const __Cffy_Custom_Element_Separator = "__Cffy_CE_Sep"
 export const isNode = typeof process !== 'undefined' && process.versions?.node
+
+/** @extends Array<__Cffy_Child> */
+class __Cffy_Children extends Array {
+  async join () {
+    const children = await Promise.all(
+      Array.from(this, child => child.join())
+    )
+      
+    return children.join('\n')
+  }
+}
 
 export class __Cffy_Child {
   /** @type {(
@@ -28,7 +40,8 @@ export class __Cffy_Child {
   constructor (opening, children, closing, selfClosing = false, nameComponent = '') {
     this.opening = opening
     this.selfClosing = selfClosing
-    this.nameComponent = nameComponent
+    
+    nameComponent && (this.nameComponent = nameComponent)
 
     if (!selfClosing) {
       this.children = children
@@ -91,7 +104,7 @@ export const __Cffy_Utils = {
           ? childNodesFlat.concat(Object.values(extraChildren ?? {}).flat(Infinity))
           : [ childrenProp ?? [], Object.values(extraChildren ?? {}) ].flat(Infinity)
         
-        if (tag === 'JSXFragment') return children
+        if (tag === __Cffy_Frg_Name) return __Cffy_Children.from(children)
         
         const attrsStr = (className != null ? Object.entries(elementAttributes).concat([['class', className]]) : Object.entries(elementAttributes))
           .map(([ attr, value ]) => {
@@ -123,12 +136,13 @@ export const __Cffy_Utils = {
   }),
   
   /** @param {Child[]} childNodes */
-  JSXFragment: (_ = null, ...childNodes) => childNodes,
+  //JSXFragment: (_ = null, ...childNodes) => childNodes,
   
   /** @param {(...args: JSXElementArgs) => __Cffy_Child | Child[] | Promise<__Cffy_Child | Child[]>} fn*/
-  [__Cffy_Component_Name]: (name = '', fn) => 
+  [__Cffy_Component_Name]: (name = '', fn) => {
     /** @type {JSXElement} */
-    ({ __Cffy_Attrs: attrs }, ...childNodes) => {      
+    return (attributes = {}, ...childNodes) => {
+      const { __Cffy_Attrs: attrs = {} } = attributes
       const children = childNodes.flat(Infinity)
 
       const res = fn(
@@ -142,6 +156,7 @@ export const __Cffy_Utils = {
       
       return res
     }
+  }
 }
 
 export const getTmpFile = async (contents = '') => {

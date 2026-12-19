@@ -1,4 +1,4 @@
-import { __Cffy_Utils_Name, __Cffy_Component_Name as __Cffy_Comp_Name, __Cffy_Tags_Parse_Name as __Cffy_Tags_Name, __Cffy_Custom_Element_Separator, __Cffy_Child } from "./cffy-utils.mjs"
+import { __Cffy_Utils_Name, __Cffy_Component_Name as __Cffy_Comp_Name, __Cffy_Tags_Parse_Name as __Cffy_Tags_Name, __Cffy_Frg_Name, __Cffy_Custom_Element_Separator, __Cffy_Child } from "./cffy-utils.mjs"
 
 const __Cffy_Component_Name = `${__Cffy_Utils_Name}.${__Cffy_Comp_Name}`
 const __Cffy_Tags_Parse_Name = `${__Cffy_Utils_Name}.${__Cffy_Tags_Name}`
@@ -14,7 +14,6 @@ const isFC = ({ body, type, expression }) => {
   if (argument?.type !== 'ParenthesizedExpression') return false
   if (argument?.expression?.type === 'JSXElement' || argument?.expression?.type === 'JSXFragment') return true
 }
-
 
 class TransformAST {
   constructor (isScript = false, fileDir = '') {
@@ -45,12 +44,19 @@ class TransformAST {
   ObjectExpression (expression = null, col) {
     return this.ObjectPattern(expression, col)
   }
+  /** @param {import('acorn').FunctionExpression} arg */
   FnExpression ({ body, params, id, async: asyncro, generator }, col) {
     const args = params.map((param = {}) => this[param.type](param))
     const fn = this[body.type](body, col)
     const name = id ? this[id.type](id) : []
     const asy = asyncro ? 'async' : []
     const gen = generator ? '*' : []
+    const fnIsFC = isFC(body)
+
+    if (fnIsFC) {
+      const attrs = args[0] 
+      //args[0] = `{ __Cffy_Attrs = ${attrs ?? '{}'} }`
+    }
     
     return {
       fn,
@@ -58,7 +64,7 @@ class TransformAST {
       asy, 
       gen,
       args: args.join(', '),
-      isFC: isFC(body),
+      isFC: fnIsFC,
     }
   }
   FunctionExpression (expression = null, col) {
@@ -512,8 +518,8 @@ class TransformAST {
   }
   JSXElement ({ children, openingElement }, col) {
     const { name: { name: tag }, selfClosing = false, attributes = [] } = openingElement
-    const tagName = String(tag).includes('-') ? tag.replace(/-/g, __Cffy_Custom_Element_Separator) : tag
-    const fileDir = `__Cffy_File_Dir: '${this.fileDir}'`
+    const tagName = String(tag.includes('-') ? tag.replace(/-/g, __Cffy_Custom_Element_Separator) : tag)
+    //const fileDir = `__Cffy_File_Dir: '${this.fileDir}'`
     const elementBase = /^[A-Z]/.test(tag) ? '' : `${__Cffy_Tags_Parse_Name}.`
     const spaceIn2 = ' '.repeat(col + 4)
     const spaceIn = ' '.repeat(col + 2)
@@ -539,8 +545,8 @@ class TransformAST {
 
     const attrsStr = attrs.length 
       ? hasMethods
-        ? `{\n${spaceIn2}${attrs.concat(fileDir).join(`,\n${spaceIn2}`)}\n${spaceIn}}` 
-        : `{ ${attrs.concat(fileDir).join(`, `)} }` 
+        ? `{\n${spaceIn2}${attrs.join(`,\n${spaceIn2}`)}\n${spaceIn}}` 
+        : `{ ${attrs.join(`, `)} }` 
       : '{}'
 
     const attrsObjStr = this.isScript
@@ -554,7 +560,7 @@ class TransformAST {
     return element
   }
   JSXFragment ({ children, openingFragment }, col) {
-    const openingElement = Object.assign(openingFragment, { name: { name: 'JSXFragment' } })
+    const openingElement = Object.assign(openingFragment, { name: { name: __Cffy_Frg_Name } })
     const childNodes = this.JSXElement({ children, openingElement }, col)
     return childNodes
   }
@@ -611,7 +617,7 @@ export const parseJSX = async ({ contents: jsxStr, acorn, acornJSX, fileDir }) =
     const { type, loc } = node
     const isScript = loc.start.line > scriptStart && loc.end.line < scriptEnd
     const transformations = new TransformAST(isScript, fileDir)
-    transformations.DoWhileStatement
+    
     const nodeStr = await new Promise(res => res(transformations[type](node, 0)))
       .catch(err => console.error(err))
     //const compId = `__${crypto.randomUUID().replace(/-/g, '_')}`

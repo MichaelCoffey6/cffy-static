@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>  
+  <script type="module">
+    import esbuild from "./node_modules/esbuild-wasm/esm/browser.min.js"
+    import ts from "./utils/ts/ts.js"
+    import acornJSX from "./utils/acorn-jsx/acorn-jsx.mjs"
+    import CffyStatic from "./index.mjs"
+  
+    const { acorn, jsx } = acornJSX
+    
+    const { build: buildJSX, parse: parseJSX } = await CffyStatic({
+      tagsURL: './node_modules/cffy-reactive/index.mjs',
+      wasmURL: './node_modules/esbuild-wasm/esbuild.wasm',
+      esbuild,
+      ts,
+      acorn,
+      acornJSX: jsx
+    })
+
+    //const JSX = acorn.Parser.extend(acorn.acornJsx())
+    const testWASM = false
+
+    const jsxStr = [
+`//---
+const btn = document.querySelector('#btn')
+const div = <div>
+  <span 
+    onClick={(e) => {
+      console.log(e)
+      console.log(777);
+    }}
+    id="span"
+  >
+    Numero: {5} {7} mundo
+  </span>
+</div>
+btn.style.color = "red"
+//---
+
+import Def from "./acorn-parse.html"
+import fjfjgj, { djdj } from "./dhdjdj"
+import * as fjfj from "./dhdjdj"
+import { djd, sy3j, ja } from "./dhdjdj"
+import json from "./package.json" with { type: 'json' }
+import "./astring.js"
+const mod = await import('./acorn-parse.html', { with: { type: 'css' } })
+
+setTimeout(function() {
+  6 + 7
+}, 10);
+
+Object.assign({}, {
+  sum (u) {
+    return u + u
+  }
+})
+
+let num = 7, y = (num++, num + 3);
+const arrFn = () => ++num
+const incl = { val: 8 }
+
+if (true) console.log(1);
+else console.log(0);
+
+if (Math) {
+  switch (true) {
+    case true: case 8:
+      0
+      break;
+    case false: {
+      777
+      break;
+    }
+    
+    default:
+      throw 0
+      break;
+  }
+
+  while (true === 7) {
+    console.log(8);
+  }
+
+  do {
+    6 + 8
+  } while (6 < 8);
+
+  loop1: for (let i = 0; i < 5; i++) {
+    continue loop1
+  }
+
+  for (let prop in { pro: 8 }) {
+    console.log(prop);
+  }
+
+  for await (let item of [7,4]) {
+    console.log(item);
+  }
+} else {
+  throw null
+}
+
+arrFn\`color \${import.meta.url} mundo.\`
+
+class E extends Array {
+  #val = 8
+  ver = 'hola'
+  static mon () {}
+  static val = 8
+
+  static {
+    console.log(9);
+  }
+
+  constructor () {
+    super()
+  }
+
+  get pan () {}
+
+  un = function* p (i) {
+    yield i 
+    yield i + 10
+  }
+
+  async ['color'] () {}
+
+  pr () {
+    console.log(this.ver);
+    
+    const obj = {
+      color: 7,
+      ma: false,
+      async met (val) {
+        debugger
+        console.log(...[val]);
+      },
+      get b () {
+        return 7
+      },
+      arr: () => {
+        console.log(7);
+      },
+      line: 9,
+    }
+
+    try {
+      Promise.resolve(6)
+    } catch (e) {
+      console.error(e)
+    } finally {
+      return;
+    }
+  }
+}
+
+function* fun () {
+
+}
+
+new E()
+
+export * from "./file.js"
+export { fn, default as Fnn } from "./file.js"
+
+export {
+  E,
+  E as default
+}
+
+`
+    ].join('')
+    
+    testWASM && (async () => {
+      const { contents, scripts } = await parseJSX({ contents: jsxStr, acorn, acornJSX: acorn.acornJsx })
+      console.log(contents);
+      console.warn(scripts)
+    })()
+
+    !testWASM && (async () => {
+      const { html: contents, scripts } = await buildJSX({
+        filePath: './test/index.tsx',
+        write: false,
+      })
+  
+      console.log(contents);
+      console.warn(scripts);
+      
+    })()
+    
+    throw null
+  </script>
+  <style>
+    .spinner {
+      border: 4px solid rgba(0, 0, 0, 0.1);
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border-left-color: #09f;
+    
+      animation: spin 1s ease infinite;
+    }
+
+    @keyframes spin {
+      0% {
+        transform: rotate(0deg);
+      }
+    
+      100% {
+        transform: rotate(360deg);
+      }
+    }
+  </style>
+</head>
+<body style="background-color: black; color: #fff">
+  <div class="spinner"></div>
+</body>
+</html>

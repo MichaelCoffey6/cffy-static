@@ -18,8 +18,10 @@ export default async ({
   acorn,
   acornJSX
 } = {}) => {
-  const getConfig = async (filePath = '', outDir = '') => {
+  const getConfig = async (filePath = '', outDir = '', write) => {
     if (!isNode) {
+      if (write) throw new Error('Write files only works in node')
+      
       console.time('esbuild wasm')
       await esbuild.initialize({ wasmURL })
       console.timeEnd('esbuild wasm')
@@ -31,6 +33,7 @@ export default async ({
         acorn, 
         acornJSX,
         filePath,
+        write,
         isNode,
         parseJSX,
         readFile: (path = '') => fetch(path).then(res => res.text()),
@@ -62,17 +65,20 @@ export default async ({
       import('typescript'),
       import('acorn'),
       import('acorn-jsx'),
-      new URL(import.meta.resolve('cffy-reactive')).pathname
+      new URL(import.meta.resolve('cffy-reactive')).pathname,
     ])
     
+    const initPath = dirname(process.argv[1])
+    
     return {
-      outDir,
-      tagsURL: tagsUrl,
+      filePath: resolve(initPath, filePath),
+      outDir: resolve(initPath, outDir),
+      tagsURL: resolve(initPath, tagsUrl),
       esbuild: esbuildMod,
       ts: tsMod,
       acorn: acornMod,
       acornJSX: acornJSXMod,
-      filePath: resolve(process.cwd(), filePath),
+      write,
       isNode,
       parseJSX,
       readFile,
@@ -94,12 +100,12 @@ export default async ({
   const options = {
     parse: parseJSX,
     async build ({ filePath = '', write = false, outDir = '' } = {}, watching = false) {
-      const buildConfig = await getConfig(filePath, outDir)
+      const buildConfig = await getConfig(filePath, outDir, write)
       
-      const { contents, scripts, inHead } = await buildCffy(filePath, watching, buildConfig)
-      const { writeFile, resolve, format } = buildConfig
-      //const appModule = eval(contents)(tags, JSXFragment, FC)
+      const { contents, scripts, inHead } = await buildCffy(watching, buildConfig)
+      const { filePath: absFilePath, outDir: absOutDir, writeFile, resolve, dirname, rm, cp, format } = buildConfig
       const { url, clearURL } = await getTmpFile(contents)
+      //const appModule = eval(contents)(tags, JSXFragment, FC)
       const appModule = await import(url)
       await clearURL()
 
@@ -108,22 +114,37 @@ export default async ({
       
       if (!CffyApp) throw new Error('App component not found.')
       
-      const html = await (CffyApp instanceof Function ? CffyApp() : CffyApp).join()
+      const html = await (CffyApp instanceof Function ? CffyApp({}) : CffyApp).join()
+      const folder = dirname(absFilePath)
+      const assets = `${folder}/assets/`
+      const outAssets = `${absOutDir}/assets`
+
+      const copyAssets = async () => {
+        await rm(outAssets, { recursive: true, force: true })
+        
+        await cp(assets, outAssets, { recursive: true, force: true }).catch(err => {
+          if (err?.code === 'EEXIST') return
+          console.error(err, 7)
+        })
+      }
       
       const result = { 
         html: !inHead && scripts ? `<script type="module" src="./index.js"></script>\n`.concat(html) : html, 
         scripts,
-        buildConfig
+        buildConfig,
+        copyAssets
       }
+
+      if (!watching && isNode) copyAssets()
 
       console.log('build finished');
 
       if (!write) return result
         
       await Promise.all([
-        scripts && writeFile?.(resolve(outDir, 'script.js'), scripts),
+        scripts && writeFile?.(resolve(absOutDir, 'script.js'), scripts),
         writeFile?.(
-          resolve(outDir, 'index.html'), 
+          resolve(absOutDir, 'index.html'), 
           await format(result.html, {
             parser: 'html',
             singleAttributePerLine: true,
@@ -142,28 +163,12 @@ export default async ({
       if (wasmURL || !isNode) throw new Error('Watch files only works in node')
 
       const { build } = options
-      const { buildConfig } = await build({ filePath, write, outDir })
+      const { buildConfig, copyAssets } = await build({ filePath, write, outDir })
       const { watch, rm, cp } = buildConfig
-      const folder = filePath.slice(0, filePath.lastIndexOf('/'))
-      const assets = `${folder}/assets/`
-      const outAssets = `${outDir}/assets`
       let finish = true
       let inRm = false
-
-      /** @type {(type: import('node:fs').WatchEventType, fileChange: string) => Promise<void>} */
-      const copyAssets = async (type, fileChange) => {
-        await rm(outAssets, { recursive: true, force: true })
-        
-        await cp(assets, outAssets, { recursive: true, force: true }).catch(err => {
-          if (err?.code === 'EEXIST') return
-          console.error(err, 7)
-        })
-      }
-
-      if (once) {
-        await copyAssets('copy', assets)
-        return
-      }
+      
+      if (once) return
       
       watch(assets, { recursive: true }, async (type, fileChange) => {
         if (inRm) return
@@ -171,7 +176,7 @@ export default async ({
         console.log(`${type} asset: File`, fileChange, 'has been changed');
         inRm = true
         
-        await copyAssets(type, fileChange)
+        await copyAssets()
         inRm = false
       })
         
