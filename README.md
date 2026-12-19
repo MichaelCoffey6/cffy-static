@@ -43,7 +43,7 @@ tags.div({ className: 'div' }, 'New element')
 
 <br />
 
-## Add css modules to global types 
+## Add css modules to global types
 ```ts
 declare module "*.css" {
   const Styles: React.FC<React.LinkHTMLAttributes<HTMLLinkElement>>

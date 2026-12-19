@@ -1,2 +1,4 @@
 node_modules/**/*
 /test/dist/
+/utils/acorn-jsx/acorn-jsx.mjs
+/utils/acorn-jsx/acorn-jsx.d.mts
